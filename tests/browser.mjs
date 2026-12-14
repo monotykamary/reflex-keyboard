@@ -42,7 +42,22 @@ try {
       active,
       privateInput,
       enter: 'Search',
-      prefs: {scale, theme, preview: true, dynamic: true, haptics: true, repeat: true},
+      prefs: {
+        scale,
+        theme,
+        delay: '350',
+        rate: '60',
+        hold: '400',
+        slide: '18',
+        privateMode: false,
+        sound: false,
+        motion: true,
+        paste: true,
+        preview: true,
+        dynamic: true,
+        haptics: true,
+        repeat: true,
+      },
     })
     await page.waitForFunction(
       ({active, privateInput, theme}) =>
@@ -141,6 +156,13 @@ try {
   await page.setViewportSize({width: 360, height: 236})
   await session(3, false, true, 'light', 'compact')
   await check('compact')
+  await page.getByText('Settings', {exact: true}).tap()
+  await page.getByText('Always private', {exact: false}).first().tap()
+  await page.getByText('Paste button', {exact: false}).first().tap()
+  await page.getByText('Done').tap()
+  assert.equal(await page.getByLabel('Terminal mode').count(), 0)
+  assert.equal(await page.getByText('Paste', {exact: true}).count(), 0)
+  await take()
   await page.setViewportSize({width: 780, height: 162})
   await check('landscape')
   await down('3-8')

@@ -10,6 +10,14 @@ type Preferences = {
   repeat: boolean
   haptics: boolean
   dynamic: boolean
+  sound: boolean
+  paste: boolean
+  motion: boolean
+  privateMode: boolean
+  delay: string
+  rate: string
+  slide: string
+  hold: string
 }
 type Session = {id: number; active: boolean; privateInput: boolean; enter: string; prefs: Preferences}
 type Command = Key | {kind: 'settings'; prefs: Preferences}
@@ -38,7 +46,11 @@ function Keys({
       getDynamicZones: () => !privateInput && prefs.dynamic,
       getPreview: () => !privateInput && prefs.preview,
       getRepeat: () => prefs.repeat,
-      getHaptics: () => prefs.haptics,
+      getHaptics: () => prefs.haptics || (prefs.sound && !privateInput),
+      delay: Number(prefs.delay),
+      rate: Number(prefs.rate),
+      slide: Number(prefs.slide),
+      hold: Number(prefs.hold),
       onHaptic: () => send({kind: 'haptic'}),
     })
     keyboard.setScale(prefs.scale)
@@ -91,6 +103,10 @@ function Options({
               ['dynamic', 'Adaptive taps'],
               ['repeat', 'Hold to repeat'],
               ['haptics', 'Haptics'],
+              ['sound', 'Key sounds'],
+              ['paste', 'Paste button'],
+              ['motion', 'Animations'],
+              ['privateMode', 'Always private'],
             ] as const
           ).map(([name, label]) => (
             <button key={name} aria-pressed={prefs[name]} onClick={() => update({...prefs, [name]: !prefs[name]})}>
@@ -98,22 +114,47 @@ function Options({
             </button>
           ))}
         </div>
-        <p>Previews, adaptive taps and terminal mode are disabled in private fields.</p>
+        {(
+          [
+            ['delay', 'Repeat delay (ms)', ['350', '500', '700']],
+            ['rate', 'Interval (ms)', ['40', '60', '100']],
+            ['slide', 'Slide (dp)', ['12', '18', '25']],
+            ['hold', 'Shift lock (ms)', ['400', '600', '800']],
+          ] as const
+        ).map(([name, label, values]) => (
+          <div className="choice" key={name}>
+            {label}
+            {values.map((value) => (
+              <button
+                key={value}
+                aria-pressed={prefs[name] === value}
+                onClick={() => update({...prefs, [name]: value})}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        ))}
+        <p>
+          Private mode turns off previews, adaptive taps, sounds and terminal mode. Restore defaults in the Android
+          settings screen for Reflex Keyboard.
+        </p>
       </div>
     </section>
   )
 }
 
 function Keyboard({initial, send}: {initial: Session; send: Send}) {
-  const [state, setState] = useState(initial)
+  const [state, setState] = useState({...initial, privateInput: initial.privateInput || initial.prefs.privateMode})
   const [settings, setSettings] = useState(false)
   const [terminal, setTerminal] = useState(false)
   const update = (prefs: Preferences) => {
-    setState({...state, prefs})
+    if (prefs.privateMode) setTerminal(false)
+    setState({...state, prefs, privateInput: initial.privateInput || prefs.privateMode})
     send({kind: 'settings', prefs})
   }
   return (
-    <main data-theme={state.prefs.theme}>
+    <main data-theme={state.prefs.theme} data-motion={state.prefs.motion}>
       {settings ? (
         <Options prefs={state.prefs} update={update} close={() => setSettings(false)} />
       ) : (
@@ -141,7 +182,7 @@ function Keyboard({initial, send}: {initial: Session; send: Send}) {
                 {terminal ? '›_ Terminal' : 'Aa Text'}
               </button>
             )}
-            <button onClick={() => send({kind: 'edit', value: 'paste'})}>Paste</button>
+            {state.prefs.paste && <button onClick={() => send({kind: 'edit', value: 'paste'})}>Paste</button>}
             <button onClick={() => setSettings(true)}>Settings</button>
             <button aria-label="Hide keyboard" onClick={() => send({kind: 'hide'})}>
               <svg

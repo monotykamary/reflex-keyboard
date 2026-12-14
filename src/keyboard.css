@@ -439,3 +439,19 @@ header button {
     height: 9px;
   }
 }
+
+main[data-motion='false'] .rkbd-key {
+  transition: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rkbd-key.down {
+    transform: none;
+  }
+}
+.toggles {
+  margin-bottom: 10px;
+}
+.options button {
+  min-height: 40px;
+}

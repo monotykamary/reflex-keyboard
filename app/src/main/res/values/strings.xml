@@ -9,4 +9,23 @@
     <string name="failure">Reflex could not start. Update Android System WebView or switch keyboards.</string>
     <string name="switch_keyboard">Switch keyboard</string>
     <string name="retry">Retry</string>
+    <string name="keyboard_settings">Keyboard settings</string>
+    <string name="height">Keyboard height</string>
+    <string name="theme">Theme</string>
+    <string name="delay">Repeat delay (ms)</string>
+    <string name="rate">Repeat interval (ms)</string>
+    <string name="slide">Slide distance (dp)</string>
+    <string name="hold">Shift lock delay (ms)</string>
+    <string name="preview">Key previews</string>
+    <string name="dynamic">Adaptive tap targets</string>
+    <string name="repeat">Hold to repeat</string>
+    <string name="haptics">Haptic feedback</string>
+    <string name="sound">Key sounds</string>
+    <string name="paste">Show Paste shortcut</string>
+    <string name="motion">Key animations</string>
+    <string name="private_mode">Always use private mode</string>
+    <string name="private_note">Private mode disables key previews, adaptive taps, key sounds and terminal mode. It runs automatically in password fields and when an app requests no personalized learning.</string>
+    <string name="value_format">%1$s · %2$s</string>
+    <string name="reset">Restore defaults</string>
+    <string name="reset_confirm">Reset all Reflex Keyboard preferences?</string>
 </resources>

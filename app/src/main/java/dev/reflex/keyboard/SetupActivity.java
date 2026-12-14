@@ -29,6 +29,10 @@ public final class SetupActivity extends Activity {
         choose.setText(R.string.choose);
         choose.setOnClickListener(v -> getSystemService(InputMethodManager.class).showInputMethodPicker());
         body.addView(choose);
+        Button configure = new Button(this);
+        configure.setText(R.string.keyboard_settings);
+        configure.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        body.addView(configure);
         EditText example = new EditText(this);
         example.setHint(R.string.try_keyboard);
         example.setMinLines(2);

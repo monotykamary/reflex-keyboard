@@ -3,6 +3,7 @@ set -euo pipefail
 mkdir -p captures
 capture() { adb exec-out screencap -p > "captures/$1.png"; }
 trap 'capture last; adb logcat -d -t 400 > captures/log.txt' EXIT
+adb shell cmd uimode night no
 adb shell wm size 1080x1920
 adb shell wm density 420
 adb shell settings put secure show_ime_with_hard_keyboard 1
@@ -31,10 +32,25 @@ PY
 }
 dump
 tap android.widget.EditText
-sleep 7
-capture keyboard
-dump
-tap q
+# UIAutomator exposes the editor window but not the IME WebView.
+# Locate the number row before sending real taps on this emulator.
+for attempt in {1..24}; do
+  sleep 1
+  capture keyboard
+  if top=$(python3 - <<'PY'
+from PIL import Image
+im=Image.open("captures/keyboard.png").convert("RGB")
+for y in range(1040,1650):
+    if all(min(im.getpixel((x,y)))>245 for x in (45,157,260,370,480,600,704,811,920,1025)):
+        print(y)
+        break
+else:
+    raise SystemExit(1)
+PY
+  ); then break; fi
+done
+test -n "$top"
+adb shell input tap 55 "$((top+180))"
 sleep 1
 dump
 grep -q 'text="q"' captures/view.xml
@@ -42,7 +58,9 @@ adb shell input keyevent KEYCODE_DEL
 adb shell input text 'git%sswitch%s-c%sreflex'
 sleep 1
 capture typing
-dump
-tap Settings
+adb shell input tap 770 "$((top-64))"
 sleep 1
 capture settings
+adb shell am start -W -n dev.reflex.keyboard/.SettingsActivity
+sleep 2
+capture preferences

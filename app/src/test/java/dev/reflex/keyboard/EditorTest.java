@@ -29,6 +29,19 @@ public class EditorTest {
         @Override public boolean performContextMenuAction(int id) { edit = id; return true; }
     }
 
+    @Test public void settingsValidateAndReset() throws Exception {
+        var prefs = RuntimeEnvironment.getApplication().getSharedPreferences("test-settings",0);
+        Preferences.save(prefs, new JSONObject("{slide:'12',hold:'-1',privateMode:true,paste:false,sound:'true'}"));
+        JSONObject values = Preferences.read(prefs);
+        assertEquals("12",values.getString("slide"));
+        assertEquals("400",values.getString("hold"));
+        assertTrue(values.getBoolean("privateMode"));
+        assertFalse(values.getBoolean("paste"));
+        assertFalse(values.getBoolean("sound"));
+        prefs.edit().clear().apply();
+        assertEquals("18", Preferences.read(prefs).getString("slide"));
+    }
+
     @Test public void handlesTextAndEditorActions() throws Exception {
         Connection ic = new Connection();
         EditorInfo info = new EditorInfo();

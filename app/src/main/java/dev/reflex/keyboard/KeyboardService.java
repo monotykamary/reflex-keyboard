@@ -19,7 +19,6 @@ import java.util.Collections;
 public final class KeyboardService extends InputMethodService {
     private static final String ORIGIN = "https://keyboard.invalid";
     private static final String PAGE = ORIGIN + "/index.html";
-    private static final String[] FLAGS = {"preview", "haptics", "dynamic", "repeat"};
     private FrameLayout panel;
     private WebView web;
     private WebMessagePort channel;
@@ -32,6 +31,14 @@ public final class KeyboardService extends InputMethodService {
         release();
         panel = new FrameLayout(this);
         panel.setBackgroundColor(0xff10131b);
+        // Keep the bottom row above the system gesture and keyboard switch buttons.
+        panel.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.navigationBars());
+                v.setPadding(bars.left,0,bars.right,bars.bottom);
+            }
+            return insets;
+        });
         startRenderer();
         return panel;
     }
@@ -165,6 +172,7 @@ public final class KeyboardService extends InputMethodService {
 
     @Override public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        resize();
         changeSession(true);
     }
 
@@ -195,9 +203,7 @@ public final class KeyboardService extends InputMethodService {
         EditorInfo info = getCurrentInputEditorInfo();
         SharedPreferences p = preferences();
         try {
-            JSONObject prefs = new JSONObject().put("scale", p.getString("scale", "normal"))
-                .put("theme", p.getString("theme", "auto"));
-            for (String key : FLAGS) prefs.put(key, p.getBoolean(key, true));
+            JSONObject prefs = Preferences.read(p);
             JSONObject data = new JSONObject().put("id", session).put("active", active)
                 .put("privateInput", Editor.isPrivate(info)).put("enter", Editor.enterLabel(info))
                 .put("prefs", prefs);
@@ -209,13 +215,12 @@ public final class KeyboardService extends InputMethodService {
 
     private void configure(JSONObject prefs) {
         if (prefs == null) return;
-        SharedPreferences.Editor update = preferences().edit();
-        String scale = prefs.optString("scale");
-        String theme = prefs.optString("theme");
-        if (scale.matches("normal|tall|compact")) update.putString("scale", scale);
-        if (theme.matches("auto|light|dark")) update.putString("theme", theme);
-        for (String key : FLAGS) if (prefs.has(key)) update.putBoolean(key, prefs.optBoolean(key));
-        update.apply();
+        Preferences.save(preferences(), prefs);
+        resize();
+    }
+
+    private void resize() {
+        if (web == null) return;
         ViewGroup.LayoutParams size = web.getLayoutParams();
         size.height = height();
         web.setLayoutParams(size);
@@ -229,7 +234,13 @@ public final class KeyboardService extends InputMethodService {
             switch (msg.optString("kind")) {
                 case "picker" -> picker();
                 case "hide" -> requestHideSelf(0);
-                case "haptic" -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                case "haptic" -> {
+                    if (Preferences.enabled(preferences(), "haptics"))
+                        web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                    if (Preferences.enabled(preferences(), "sound") && !Editor.isPrivate(getCurrentInputEditorInfo())
+                            && !Preferences.enabled(preferences(),"privateMode"))
+                        web.playSoundEffect(android.view.SoundEffectConstants.CLICK);
+                }
                 case "settings" -> configure(msg.optJSONObject("prefs"));
                 default -> Editor.apply(getCurrentInputConnection(), getCurrentInputEditorInfo(), msg);
             }

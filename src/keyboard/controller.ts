@@ -36,6 +36,10 @@ export interface Options {
   onData: (key: Glyph | 'enter' | 'backspace', mods: Record<Modifier, Mode>, encoded: string) => void
   onHaptic?: () => void
   privateInput?: boolean
+  delay: number
+  rate: number
+  slide: number
+  hold: number
   getHaptics?: () => boolean
   getPreview?: () => boolean
   getRepeat?: () => boolean
@@ -59,10 +63,6 @@ type Gesture = Hit & {
   heldMod: Primary | null
   chordUsed: boolean
 }
-const SLIDE_THRESHOLD_PX = 18
-const REPEAT_INITIAL_DELAY_MS = 350
-const REPEAT_INTERVAL_MS = 60
-const SHIFT_LONG_PRESS_MS = 400
 
 export function create(container: HTMLElement, opts: Options) {
   const emit = opts.onData
@@ -381,8 +381,8 @@ export function create(container: HTMLElement, opts: Options) {
           return
         }
         fireRepeat(pointerId)
-      }, REPEAT_INTERVAL_MS)
-    }, REPEAT_INITIAL_DELAY_MS)
+      }, opts.rate)
+    }, opts.delay)
     repeatTimers.set(pointerId, st)
   }
 
@@ -588,7 +588,7 @@ export function create(container: HTMLElement, opts: Options) {
         buzz()
         syncUI()
         syncCallouts()
-      }, SHIFT_LONG_PRESS_MS)
+      }, opts.hold)
     }
 
     syncUI()
@@ -603,7 +603,7 @@ export function create(container: HTMLElement, opts: Options) {
     const dy = e.clientY - g.startY
     const dist = Math.hypot(dx, dy)
 
-    if (dist < SLIDE_THRESHOLD_PX) {
+    if (dist < opts.slide) {
       const defaultSelected = g.cell.type === 'char' ? g.cell.center : null
       if (g.selected !== defaultSelected || g.activeKeyId !== g.keyId || g.selectedDir !== '') {
         g.selected = defaultSelected
@@ -628,7 +628,7 @@ export function create(container: HTMLElement, opts: Options) {
     let resolved = false
 
     if (g.cell.alternates) {
-      const target = computeSlideTarget(dx, dy, SLIDE_THRESHOLD_PX, g.cell.alternates)
+      const target = computeSlideTarget(dx, dy, opts.slide, g.cell.alternates)
       if (target) {
         nextSelected = target.glyph
         nextDir = DIR_CLASS[target.direction]
@@ -706,7 +706,7 @@ export function create(container: HTMLElement, opts: Options) {
     }
 
     const moved = Math.hypot(e.clientX - g.startX, e.clientY - g.startY)
-    const isTap = moved < SLIDE_THRESHOLD_PX
+    const isTap = moved < opts.slide
     const active = g.activeCell
     const isDragCorrect = g.activeKeyId !== g.keyId
 
