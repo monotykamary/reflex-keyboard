@@ -9,6 +9,10 @@ adb shell wm density 420
 adb shell settings put secure show_ime_with_hard_keyboard 1
 adb install android/apk/debug/app-debug.apk
 ime=dev.reflex.keyboard/.KeyboardService
+for attempt in {1..30}; do
+  if adb shell ime list -a -s | tr -d '\r' | grep -Fx "$ime"; then break; fi
+  sleep 1
+done
 adb shell ime enable "$ime"
 adb shell ime set "$ime"
 adb shell am start -W -n dev.reflex.keyboard/.SetupActivity
@@ -30,7 +34,15 @@ PY
 )
   adb shell input tap "$x" "$y"
 }
-dump
+for attempt in {1..8}; do
+  dump
+  if grep -q 'Pixel Launcher isn' captures/view.xml; then
+    tap 'Close app'
+  elif grep -q 'android.widget.EditText' captures/view.xml; then
+    break
+  fi
+  sleep 2
+done
 tap android.widget.EditText
 # UIAutomator exposes the editor window but not the IME WebView.
 # Locate the number row before sending real taps on this emulator.
