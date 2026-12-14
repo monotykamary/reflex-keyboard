@@ -28,6 +28,12 @@ This is the standalone Android port of **Code Keys** from [Reflex](https://githu
 2. Open **Reflex Keyboard** and tap **Enable Reflex Keyboard**. Enable it in Android settings. Android shows its standard warning for third-party keyboards.
 3. Return to the app, tap **Choose keyboard**, and pick Reflex Keyboard. Try the sample field. Tap the globe to switch back.
 
+<p align="center">
+  <img src="store/phone/1-typing.png" width="30%" alt="Typing a git command in the Android sample field">
+  <img src="store/phone/2-settings.png" width="30%" alt="Changing settings while typing">
+  <img src="store/phone/3-preferences.png" width="30%" alt="Android settings for timing and feedback">
+</p>
+
 ## Make it yours
 
 Open **Keyboard settings** in the app or Android's input method settings. The keyboard toolbar also has a scrollable settings panel.
@@ -80,12 +86,12 @@ Gradle builds the local web assets before packaging. To run the Chromium tests s
 
 Before a release, test cold start, fast two-thumb typing, app switching during repeat, rotation, password fields, selection deletion, multiline Enter, Search, keyboard switching and terminal input on a device. Verify offline operation and TalkBack behavior.
 
-Install your own debug build on an authorized device with `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Android requires matching signatures for updates. Back up your preferences before uninstalling a differently signed build.
+Install your own debug build on an authorized device with `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Android requires matching signatures for updates. Note your preferences before uninstalling a differently signed build.
 
 <details>
 <summary><strong>Release pipeline</strong></summary>
 
-Every pull request and main push checks TypeScript, unit tests, React Doctor, gdp-wired laws, Chromium gestures, Gradle builds and Android lint. A Pixel emulator enables the IME and checks that a real key tap reaches an EditText.
+Code changes on pull requests and main are checked for TypeScript, unit tests, React Doctor, gdp-wired laws, Chromium gestures, Gradle builds and Android lint. A Pixel emulator enables the IME and checks that a real key tap reaches an EditText.
 
 For a release, bump the package and Android version names together, increment the Android version code, and push the matching `vX.Y.Z` tag. The protected `release` environment supplies `ANDROID_KEYSTORE` (base64 PKCS12 with alias `reflex`) and `ANDROID_PASSWORD`. Only the signing job receives those secrets. It verifies both packages and publishes the universal APK, Play bundle and SHA-256 checksums.
 
