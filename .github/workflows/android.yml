@@ -1,0 +1,107 @@
+name: Android
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug assembleRelease bundleRelease
+      - run: CHROME_PATH=$(which google-chrome) bun run smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+  device:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: android
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash scripts/device.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device
+          path: captures/
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    needs: device
+    environment: release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: android
+      - name: Sign and verify
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+          PASS: ${{ secrets.ANDROID_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          trap 'rm -f "$RUNNER_TEMP/release.p12"' EXIT
+          printf %s "$KEY" | base64 -d > "$RUNNER_TEMP/release.p12"
+          apk=reflex-keyboard.apk
+          aab=reflex-keyboard.aab
+          apksigner sign --ks "$RUNNER_TEMP/release.p12" --ks-pass env:PASS --out "$apk" android/apk/release/app-release-unsigned.apk
+          apksigner verify --verbose --print-certs "$apk"
+          jarsigner -keystore "$RUNNER_TEMP/release.p12" -storepass:env PASS -signedjar "$aab" android/bundle/release/app-release.aab reflex
+          jarsigner -verify "$aab" | grep 'jar verified'
+          aapt dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep -F "versionName='${GITHUB_REF_NAME#v}'" "$RUNNER_TEMP/badging"
+          sha256sum "$apk" "$aab" > SHA256SUMS
+      - name: Publish signed builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Install reflex-keyboard.apk on Android 8 or later. The AAB is for Google Play. Verify downloads using SHA256SUMS." > "$RUNNER_TEMP/notes"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$RUNNER_TEMP/notes" --title "Reflex Keyboard $GITHUB_REF_NAME" reflex-keyboard.apk reflex-keyboard.aab SHA256SUMS
