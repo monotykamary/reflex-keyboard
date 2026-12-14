@@ -3,6 +3,8 @@ set -euo pipefail
 mkdir -p captures
 capture() { adb exec-out screencap -p > "captures/$1.png"; }
 trap 'capture last; adb logcat -d -t 400 > captures/log.txt' EXIT
+# Allow the launcher to settle before changing display metrics.
+timeout 20 adb shell am wait-for-broadcast-idle || sleep 3
 adb shell cmd uimode night no
 adb shell wm size 1080x1920
 adb shell wm density 420
