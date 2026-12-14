@@ -1,19 +1,47 @@
-# Reflex Keyboard
+<p align="center">
+  <img src="store/feature.png" width="900" alt="Reflex Keyboard — slide for symbols, move the cursor with Space">
+</p>
 
-An offline Android input method for text, code and terminal apps. The five-row English (US) layout and gesture engine come from Reflex Code Keys and LocalTerm. Android 8.0 (API 26) or later and a current Android System WebView are required.
+<h1 align="center">Reflex Keyboard</h1>
 
-## Try it
+<p align="center">
+  <a href="https://github.com/monotykamary/reflex-keyboard/releases/latest/download/reflex-keyboard.apk"><strong>Download APK</strong></a> ·
+  <a href="#gestures">Gesture guide</a> ·
+  <a href="store/privacy.md">Privacy</a> ·
+  <a href="https://github.com/monotykamary/reflex">Reflex</a>
+</p>
 
-Install the APK, open **Reflex Keyboard**, tap **Enable Reflex Keyboard** and enable it in Android settings. Return to the app, tap **Choose keyboard**, select Reflex Keyboard and use the sample field. Android displays its standard third-party keyboard warning. Keep another keyboard enabled while testing.
+<p align="center">
+  <a href="https://github.com/monotykamary/reflex-keyboard/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/monotykamary/reflex-keyboard/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/monotykamary/reflex-keyboard/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/monotykamary/reflex-keyboard?color=416deb"></a>
+  <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-32be86">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
+</p>
 
-With an authorized USB debugging device, install a local debug build using the following commands.
+Write `git switch -c fix/ime`, edit a message, or send Ctrl+C to a terminal. Numbers stay visible, punctuation lives on the corners, and Space doubles as a four-way cursor pad.
 
-```sh
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n dev.reflex.keyboard/.SetupActivity
-```
+This is the standalone Android port of **Code Keys** from [Reflex](https://github.com/monotykamary/reflex) and [LocalTerm](https://github.com/monotykamary/localterm). It runs offline with an English (US) layout on Android 8.0 or newer and a current Android System WebView.
 
-Debug builds signed with different keys require uninstalling the previous build, which clears preferences. Use a stable private signing key for distribution.
+## Get started
+
+1. Download the signed [APK](https://github.com/monotykamary/reflex-keyboard/releases/latest/download/reflex-keyboard.apk) from [GitHub Releases](https://github.com/monotykamary/reflex-keyboard/releases). The AAB is for Play distribution.
+2. Open **Reflex Keyboard** and tap **Enable Reflex Keyboard**. Enable it in Android settings. Android shows its standard warning for third-party keyboards.
+3. Return to the app, tap **Choose keyboard**, and pick Reflex Keyboard. Try the sample field. Tap the globe to switch back.
+
+## Make it yours
+
+Open **Keyboard settings** in the app or Android's input method settings. The keyboard toolbar also has a scrollable settings panel.
+
+| Appearance | Touch and feedback | Privacy |
+| --- | --- | --- |
+| Auto, dark or light | Slide sensitivity and Shift lock delay | Always private mode |
+| Three keyboard heights | Hold repeat, delay and interval | Optional Paste shortcut |
+| Animations and key previews | Adaptive targets, sound and haptics | Automatic private fields |
+
+Use **Restore defaults** on the Android settings screen to reset all preferences.
+
+<p align="center"><img src="store/compact.png" width="360" alt="Compact light layout"></p>
+<p align="center"><img src="store/landscape.png" width="780" alt="Landscape layout"></p>
 
 ## Gestures
 
@@ -52,9 +80,20 @@ Gradle builds the local web assets before packaging. To run the Chromium tests s
 
 Before a release, test cold start, fast two-thumb typing, app switching during repeat, rotation, password fields, selection deletion, multiline Enter, Search, keyboard switching and terminal input on a device. Verify offline operation and TalkBack behavior.
 
+Install your own debug build on an authorized device with `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Android requires matching signatures for updates. Back up your preferences before uninstalling a differently signed build.
+
+<details>
+<summary><strong>Release pipeline</strong></summary>
+
+Every pull request and main push checks TypeScript, unit tests, React Doctor, gdp-wired laws, Chromium gestures, Gradle builds and Android lint. A Pixel emulator enables the IME and checks that a real key tap reaches an EditText.
+
+For a release, bump the package and Android version names together, increment the Android version code, and push the matching `vX.Y.Z` tag. The protected `release` environment supplies `ANDROID_KEYSTORE` (base64 PKCS12 with alias `reflex`) and `ANDROID_PASSWORD`. Only the signing job receives those secrets. It verifies both packages and publishes the universal APK, Play bundle and SHA-256 checksums.
+
+</details>
+
 ## Architecture and privacy
 
 - Java implements the Android InputMethodService and setup activity. React and TypeScript manage the active session, toolbar and preferences. A TypeScript pointer controller owns the key grid, multi-touch gestures, previews and repeat timers.
 - The APK requests no Internet permission. WebView serves only the packaged HTML, CSS and JavaScript on a reserved origin. File and content URL access are disabled. If the renderer fails, native controls offer retry and keyboard switching.
 - A dedicated WebMessagePort transports commands. The service validates session IDs and dispatches through InputConnection. The web UI receives editor flags and an Enter label. It never receives surrounding text or clipboard contents. Paste delegates to the editor.
-- The app persists only keyboard preferences. Adaptive taps use transient key history. Password and no-personalized-learning fields disable adaptive taps, previews and terminal mode. Privacy detection depends on the flags supplied by the host app.
+- The app persists only keyboard preferences. Adaptive taps use transient key history. Password and no-personalized-learning fields disable adaptive taps, previews, sounds and terminal mode. Privacy detection depends on the flags supplied by the host app.
