@@ -26,7 +26,7 @@ This is the standalone Android port of **Code Keys** from [Reflex](https://githu
 
 1. Download the signed [APK](https://github.com/monotykamary/reflex-keyboard/releases/latest/download/reflex-keyboard.apk) from [GitHub Releases](https://github.com/monotykamary/reflex-keyboard/releases). The AAB is for Play distribution.
 2. Open **Reflex Keyboard** and tap **Enable Reflex Keyboard**. Enable it in Android settings. Android shows its standard warning for third-party keyboards.
-3. Return to the app, tap **Choose keyboard**, and pick Reflex Keyboard. Try the sample field. Tap the globe to switch back.
+3. Return to the app, tap **Choose keyboard**, and pick Reflex Keyboard. Try the sample field. Slide Ctrl down-left to switch back.
 
 <p align="center">
   <img src="store/phone/1-typing.png" width="30%" alt="Typing a git command in the Android sample field">
@@ -36,7 +36,7 @@ This is the standalone Android port of **Code Keys** from [Reflex](https://githu
 
 ## Make it yours
 
-Open **Keyboard settings** in the app or Android's input method settings. The keyboard toolbar also has a scrollable settings panel.
+Open **Keyboard settings** in the app or Android's input method settings. While typing, slide **Alt down-left** toward the gear for settings, Paste and Terminal mode.
 
 | Appearance | Touch and feedback | Privacy |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Use **Restore defaults** on the Android settings screen to reset all preferences
 
 **Text** uses Android editor actions including Search, Next and Send. Ctrl or Cmd with A/X/C/V/Z invokes select all, cut, copy, paste or undo. Add Shift to Z for redo. The host editor determines which actions it supports.
 
-Tap **Aa Text** to select **Terminal** for the current input session. This sends terminal sequences including Ctrl+C, escape-prefixed Alt combinations and cursor keys. Only use it with apps that accept those sequences. Some terminal apps handle Android key events better in Text mode. Changing fields or reopening the keyboard resets the mode.
+Slide **Alt down-left** and toggle **Terminal mode** for the current input session. This sends terminal sequences including Ctrl+C, escape-prefixed Alt combinations and cursor keys. Only use it with apps that accept those sequences. Some terminal apps handle Android key events better in Text mode. Changing fields or reopening the keyboard resets the mode.
 
 Settings include height, theme, key previews, adaptive tap targets, hold repeat and haptics. The globe opens Android's input picker in place of the Reflex image upload gesture. There is no dependency on a Reflex server, no word autocorrection and no language dictionary service.
 
@@ -99,7 +99,7 @@ For a release, bump the package and Android version names together, increment th
 
 ## Architecture and privacy
 
-- Java implements the Android InputMethodService and setup activity. React and TypeScript manage the active session, toolbar and preferences. A TypeScript pointer controller owns the key grid, multi-touch gestures, previews and repeat timers.
+- Java implements the Android InputMethodService and setup activity. React and TypeScript manage the active session and preferences. A TypeScript pointer controller owns the key grid, multi-touch gestures, previews and repeat timers.
 - The APK requests no Internet permission. WebView serves only the packaged HTML, CSS and JavaScript on a reserved origin. File and content URL access are disabled. If the renderer fails, native controls offer retry and keyboard switching.
 - A dedicated WebMessagePort transports commands. The service validates session IDs and dispatches through InputConnection. The web UI receives editor flags and an Enter label. It never receives surrounding text or clipboard contents. Paste delegates to the editor.
 - The app persists only keyboard preferences. Adaptive taps use transient key history. Password and no-personalized-learning fields disable adaptive taps, previews, sounds and terminal mode. Privacy detection depends on the flags supplied by the host app.

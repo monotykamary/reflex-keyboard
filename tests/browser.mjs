@@ -7,7 +7,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-gpu'],
 })
 try {
-  const page = await browser.newPage({viewport: {width: 390, height: 282}, isMobile: true, hasTouch: true})
+  const page = await browser.newPage({viewport: {width: 390, height: 238}, isMobile: true, hasTouch: true})
   page.setDefaultTimeout(3000)
   const errors = []
   page.on('pageerror', (error) => {
@@ -63,7 +63,7 @@ try {
       ({active, privateInput, theme}) =>
         active
           ? document.querySelector('main')?.dataset.theme === theme &&
-            !!document.querySelector('header strong') === privateInput
+            document.querySelector('main')?.dataset.private === String(privateInput)
           : !document.querySelector('main'),
       {active, privateInput, theme},
     )
@@ -100,12 +100,10 @@ try {
     const {width, height} = page.viewportSize()
     if (process.env.SUPERCOMPUTER_OUTPUT_DIR)
       await page.screenshot({path: resolve(process.env.SUPERCOMPUTER_OUTPUT_DIR, name + '.png')})
-    const toolbarBottom = await page.locator('header').evaluate((header) => header.getBoundingClientRect().bottom)
+    assert.equal(await page.locator('header').count(), 0)
+    assert(boxes[0].y < 6)
     for (const b of boxes)
-      assert(
-        b.x >= 0 && b.y >= toolbarBottom && b.right <= width && b.bottom <= height && b.height >= 18,
-        JSON.stringify(b),
-      )
+      assert(b.x >= 0 && b.y >= 0 && b.right <= width && b.bottom <= height && b.height >= 18, JSON.stringify(b))
   }
   await session(1)
   await check('keyboard')
@@ -126,8 +124,8 @@ try {
   await slide('4-0', 18, -18)
   await slide('4-2', -32, 0)
   assert.deepEqual(await take(), [['key', 'HOME', 1]])
-  await page.getByLabel('Switch keyboard').tap()
-  await page.getByLabel('Hide keyboard').tap()
+  await slide('4-0', -16, 16)
+  await slide('4-3', 16, 16)
   assert.deepEqual(await take(), [
     ['picker', '', 1],
     ['hide', '', 1],
@@ -137,31 +135,40 @@ try {
   await page.mouse.up()
   const repeated = await take()
   assert(repeated.length > 1 && repeated.every((x) => x[0] === 'delete'))
-  await page.getByLabel('Terminal mode').tap()
+  await slide('4-1', -16, 16)
+  await page.getByText('Paste', {exact: true}).tap()
+  assert.deepEqual(await take(), [['edit', 'paste', 1]])
+  await slide('4-1', -16, 16)
+  await page.getByText('Terminal mode', {exact: true}).tap()
+  await page.getByText('Done').tap()
+  await key('4-2').getByText('›_ Terminal').waitFor()
   await tap('4-0', '3-3')
   assert.deepEqual(await take(), [['text', '\x03', 1]])
   await down('1-0')
   await session(2, true)
   await page.mouse.up()
   assert.deepEqual(await take(), [])
-  assert.equal(await page.getByLabel('Terminal mode').count(), 0)
+  await key('4-2').getByText('Private').waitFor()
   await down('1-0')
   assert.equal(await page.locator('.rkbd-callout').count(), 0)
   await page.mouse.up()
   assert.deepEqual(await take(), [['text', 'q', 2]])
-  await page.getByText('Settings', {exact: true}).tap()
+  await slide('4-1', -15, 15)
   await page.getByText('compact', {exact: true}).tap()
   assert.deepEqual(await take(), [['settings', '', 2]])
   await page.getByText('Done').tap()
-  await page.setViewportSize({width: 360, height: 236})
+  await page.setViewportSize({width: 360, height: 192})
   await session(3, false, true, 'light', 'compact')
   await check('compact')
-  await page.getByText('Settings', {exact: true}).tap()
+  await slide('4-1', -15, 15)
   await page.getByText('Always private', {exact: false}).first().tap()
   await page.getByText('Paste button', {exact: false}).first().tap()
   await page.getByText('Done').tap()
-  assert.equal(await page.getByLabel('Terminal mode').count(), 0)
+  await slide('4-1', -15, 15)
+  await page.getByText('Done').waitFor()
+  assert.equal(await page.getByText('Terminal mode', {exact: true}).count(), 0)
   assert.equal(await page.getByText('Paste', {exact: true}).count(), 0)
+  await page.getByText('Done').tap()
   await take()
   await page.setViewportSize({width: 780, height: 162})
   await check('landscape')

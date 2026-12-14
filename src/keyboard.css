@@ -307,12 +307,8 @@ button[aria-pressed='true'],
   background: var(--blue);
   color: white;
 }
-button[aria-label='Hide keyboard'],
-button[aria-label='Switch keyboard'] {
-  font-size: 21px;
-}
 .rkbd {
-  height: calc(100% - 44px);
+  height: 100%;
   padding: 2px 0 0;
 }
 .rkbd-row {
@@ -369,7 +365,7 @@ button[aria-label='Switch keyboard'] {
     padding: 0 5px;
   }
 }
-@media (max-height: 240px) {
+@media (max-height: 206px) {
   .rkbd[data-scale] {
     --key-gap: 3px;
     --key-font: 15px;
@@ -404,14 +400,13 @@ header button {
 .rkbd-key .sub {
   opacity: 0.75;
 }
-@media (max-height: 205px) {
+@media (max-height: 175px) {
   header {
     height: 34px;
   }
   header button {
     height: 32px;
   }
-  .rkbd,
   .options {
     height: calc(100% - 34px);
   }
@@ -428,11 +423,11 @@ header button {
   .rkbd-key .sub.sw {
     bottom: 0;
   }
-  .rkbd-key.space .main {
+  .rkbd-key.space .main svg {
     visibility: hidden;
   }
 }
-@media (max-height: 205px) {
+@media (max-height: 175px) {
   .rkbd-key.space .sub.n svg,
   .rkbd-key.space .sub.s svg {
     width: 9px;
@@ -454,4 +449,8 @@ main[data-motion='false'] .rkbd-key {
 }
 .options button {
   min-height: 40px;
+}
+
+.rkbd-key.space .main {
+  font-size: 11px;
 }

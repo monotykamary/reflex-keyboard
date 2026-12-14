@@ -54,6 +54,8 @@ function Keys({
       onHaptic: () => send({kind: 'haptic'}),
     })
     keyboard.setScale(prefs.scale)
+    const space = host.current.querySelector('.space .main')
+    if (space && (terminal || privateInput)) space.textContent = terminal ? '›_ Terminal' : 'Private'
     const enter = host.current.querySelector('.primary .main')
     if (enter && !terminal && state.enter) {
       enter.textContent = state.enter
@@ -65,12 +67,14 @@ function Keys({
 }
 
 function Options({
+  children,
   prefs,
   update,
   close,
 }: {
   prefs: Preferences
   update: (prefs: Preferences) => void
+  children: React.ReactNode
   close: () => void
 }) {
   return (
@@ -80,6 +84,7 @@ function Options({
         <button onClick={close}>Done</button>
       </header>
       <div className="options">
+        <div className="choice">{children}</div>
         <div className="choice">
           Height{' '}
           {(['compact', 'normal', 'tall'] as const).map((scale) => (
@@ -154,52 +159,29 @@ function Keyboard({initial, send}: {initial: Session; send: Send}) {
     send({kind: 'settings', prefs})
   }
   return (
-    <main data-theme={state.prefs.theme} data-motion={state.prefs.motion}>
+    <main data-private={state.privateInput} data-theme={state.prefs.theme} data-motion={state.prefs.motion}>
       {settings ? (
-        <Options prefs={state.prefs} update={update} close={() => setSettings(false)} />
+        <Options prefs={state.prefs} update={update} close={() => setSettings(false)}>
+          {state.privateInput ? (
+            <strong>Private</strong>
+          ) : (
+            <button aria-pressed={terminal} onClick={() => setTerminal(!terminal)}>
+              Terminal mode
+            </button>
+          )}
+          {state.prefs.paste && (
+            <button
+              onClick={() => {
+                send({kind: 'edit', value: 'paste'})
+                setSettings(false)
+              }}
+            >
+              Paste
+            </button>
+          )}
+        </Options>
       ) : (
-        <>
-          <header>
-            <button aria-label="Switch keyboard" onClick={() => send({kind: 'picker'})}>
-              <svg
-                width="23"
-                height="23"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <ellipse cx="12" cy="12" rx="4" ry="9" />
-                <path d="M3 12h18" />
-              </svg>
-            </button>
-            {state.privateInput ? (
-              <strong>Private</strong>
-            ) : (
-              <button aria-label="Terminal mode" aria-pressed={terminal} onClick={() => setTerminal(!terminal)}>
-                {terminal ? '›_ Terminal' : 'Aa Text'}
-              </button>
-            )}
-            {state.prefs.paste && <button onClick={() => send({kind: 'edit', value: 'paste'})}>Paste</button>}
-            <button onClick={() => setSettings(true)}>Settings</button>
-            <button aria-label="Hide keyboard" onClick={() => send({kind: 'hide'})}>
-              <svg
-                width="23"
-                height="23"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path d="m5 9 7 7 7-7" />
-              </svg>
-            </button>
-          </header>
-          <Keys state={state} terminal={terminal} send={send} settings={() => setSettings(true)} />
-        </>
+        <Keys state={state} terminal={terminal} send={send} settings={() => setSettings(true)} />
       )}
     </main>
   )

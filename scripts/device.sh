@@ -72,7 +72,7 @@ adb shell input keyevent KEYCODE_DEL
 adb shell input text 'git%sswitch%s-c%sreflex'
 sleep 1
 capture typing
-adb shell input tap 770 "$((top-64))"
+adb shell input swipe 208 "$((top+539))" 148 "$((top+587))" 160
 sleep 1
 capture settings
 adb shell am start -W -n dev.reflex.keyboard/.SettingsActivity

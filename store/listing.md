@@ -11,7 +11,7 @@ Type a command, edit a message or move through a file without leaving the letter
 • Slide toward a corner to type its symbol. Try sliding up-right on 1 for ! or up-left on Q for Escape.
 • Slide Space in four directions to move the cursor. Add Fn for Home, End, Page Up or Page Down.
 • Tap a modifier for one key, or hold it while tapping another key. Hold Shift to lock capitals.
-• Use Text mode for everyday editing. Switch to Terminal for control characters and escape sequences in compatible apps. The mode resets when you change fields.
+• Use Text mode for everyday editing. Slide Alt down-left and turn on Terminal mode for control characters and escape sequences in compatible apps. The mode resets when you change fields.
 • Choose the height and theme, adjust repeat and gesture timing, and control sound, vibration, previews and animations.
 
 Reflex Keyboard works offline. No account, ads or Internet permission. Always private mode disables previews, adaptive taps, key sounds and Terminal. Password fields automatically receive these protections when the app identifies them.

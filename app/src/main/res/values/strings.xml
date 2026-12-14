@@ -5,7 +5,7 @@
     <string name="choose">2   Choose keyboard</string>
     <string name="try_keyboard">Try typing here</string>
     <string name="intro">A five-row keyboard for text and code. Runs locally, without network access. Android shows a standard trust warning for every third-party keyboard.</string>
-    <string name="tips">Slide toward a corner symbol to type it. Slide on Space to move the cursor. Hold Shift to lock it. Hold Ctrl or Alt while tapping another key for a chord.\n\nSlide Ctrl up-right for Fn, then slide Space for Home, End or page navigation. Slide Q up-left for Esc and A up-left for Tab.\n\nUse Text for everyday typing. Tap Aa Text for terminal sequences only in apps that accept them. The mode resets when you change fields. Tap Settings on the keyboard to change its size and theme.</string>
+    <string name="tips">Slide toward a corner symbol to type it. Slide on Space to move the cursor. Hold Shift to lock it. Hold Ctrl or Alt while tapping another key for a chord.\n\nSlide Ctrl up-right for Fn, then slide Space for Home, End or page navigation. Slide Q up-left for Esc and A up-left for Tab.\n\nUse Text for everyday typing. Slide Alt down-left to open settings, paste or turn on Terminal mode for compatible apps. Terminal mode resets when you change fields. Slide Ctrl down-left to switch keyboards or Enter down-right to hide.</string>
     <string name="failure">Reflex could not start. Update Android System WebView or switch keyboards.</string>
     <string name="switch_keyboard">Switch keyboard</string>
     <string name="retry">Retry</string>

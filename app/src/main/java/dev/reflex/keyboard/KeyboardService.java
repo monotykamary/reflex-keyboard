@@ -49,12 +49,12 @@ public final class KeyboardService extends InputMethodService {
 
     private int height() {
         int dp = switch (preferences().getString("scale", "normal")) {
-            case "compact" -> 236;
-            case "tall" -> 334;
-            default -> 282;
+            case "compact" -> 192;
+            case "tall" -> 290;
+            default -> 238;
         };
         int available = getResources().getConfiguration().screenHeightDp;
-        if (available > 0) dp = Math.min(dp, Math.max(162, Math.round(available * .54f)));
+        if (available > 0) dp = Math.min(dp, Math.max(162, Math.round(available * .54f) - 34));
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
