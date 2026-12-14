@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'dev.reflex.keyboard'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'dev.reflex.keyboard'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('keyboard')
+    testOptions.unitTests.includeAndroidResources = true
+    testOptions.unitTests.all {
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
+}
+
+def bundleKeyboard = tasks.register('bundleKeyboard', Exec) {
+    workingDir rootDir
+    commandLine 'bun', 'run', 'build'
+    inputs.files(rootProject.fileTree('src'), rootProject.files('build.ts', 'package.json', 'bun.lock'))
+    outputs.dir layout.buildDirectory.dir('keyboard')
+}
+tasks.named('preBuild').configure { dependsOn bundleKeyboard }
